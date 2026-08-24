@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Fake Artist Goes To New York</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #results {
+      margin-top: 25px;
+      text-align: left;
+    }
+
+    .item {
+      background: #f0f0f0;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+    }
+
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Random Items</h1>
+
+    <label for="numberInput">
+      How many items would you like?
+    </label>
+
+    <input
+      type="number"
+      id="numberInput"
+      min="1"
+      placeholder="Enter a number"
+    >
+
+    <button onclick="generateItems()">
+      Submit
+    </button>
+
+    <div id="results"></div>
+  </div>
+
+
+  <script>
+    async function generateItems() {
+      const input = document.getElementById("numberInput");
+      const results = document.getElementById("results");
+
+      const number = parseInt(input.value);
+
+      // Validate the input
+      if (isNaN(number) || number < 1) {
+        results.innerHTML =
+          '<p class="error">Please enter a number greater than 0.</p>';
+        return;
+      }
+
+      try {
+        // Load the JSON file
+        const response = await fetch("prompts.json");
+
+        if (!response.ok) {
+          throw new Error("Could not load prompts.json");
+        }
+
+        const data = await response.json();
+
+        // Clear previous results
+        results.innerHTML = "";
+
+        // Generate the requested number of random items
+        for (let i = 0; i < number; i++) {
+
+          const randomIndex =
+            Math.floor(Math.random() * data.items.length);
+
+          const randomItem = data.items[randomIndex];
+
+          const itemElement = document.createElement("div");
+
+          itemElement.className = "item";
+          itemElement.textContent = randomItem;
+
+          results.appendChild(itemElement);
+        }
+
+      } catch (error) {
+        console.error(error);
+
+        results.innerHTML =
+          '<p class="error">There was a problem loading the JSON file.</p>';
+      }
+    }
+  </script>
+
+</body>
+</html>
