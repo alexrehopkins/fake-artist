@@ -122,13 +122,13 @@
         for (let i = 0; i < number; i++) {
 
           const randomIndex =
-            Math.floor(Math.random() * data.items.length);
+            Math.floor(Math.random() * data.prompts.length);
 
-          const randomItem = data.items[randomIndex];
+          const randomItem = data.prompts[randomIndex];
 
           const itemElement = document.createElement("div");
 
-          itemElement.className = "item";
+          itemElement.className = "prompt";
           itemElement.textContent = randomItem;
 
           results.appendChild(itemElement);
