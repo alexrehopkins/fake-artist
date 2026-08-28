@@ -1,147 +1,924 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A Fake Artist Goes To New York</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-    }
+    <title>Random Prompt Generator</title>
 
-    .container {
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      width: 90%;
-      max-width: 500px;
-      text-align: center;
-    }
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-    input {
-      width: 100%;
-      padding: 12px;
-      margin: 10px 0;
-      box-sizing: border-box;
-      font-size: 16px;
-    }
+        body {
+            margin: 0;
+            min-height: 100vh;
 
-    button {
-      width: 100%;
-      padding: 12px;
-      background: #007bff;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 16px;
-      cursor: pointer;
-    }
+            display: flex;
+            justify-content: center;
+            align-items: center;
 
-    button:hover {
-      background: #0056b3;
-    }
+            font-family: Arial, sans-serif;
 
-    #results {
-      margin-top: 25px;
-      text-align: left;
-    }
+            background: #dc1d9f;
+            color: #222;
+        }
 
-    .item {
-      background: #f0f0f0;
-      padding: 12px;
-      margin: 8px 0;
-      border-radius: 6px;
-    }
+        .container {
+            width: 90%;
+            max-width: 600px;
 
-    .error {
-      color: red;
-    }
-  </style>
+            background: white;
+
+            padding: 40px;
+
+            border-radius: 16px;
+
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.1);
+
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+
+            justify-content: center;
+
+            margin: 30px 0;
+        }
+
+        input {
+            width: 100px;
+
+            padding: 12px;
+
+            font-size: 18px;
+
+            text-align: center;
+
+            border: 1px solid #ccc;
+
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 20px;
+
+            font-size: 18px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #007bff;
+
+            color: white;
+
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button.secondary {
+            background: #b4bbbf;
+        }
+
+        button.secondary:hover {
+            background: #545b62;
+        }
+
+        button.success {
+            background: #dc1d9f;
+        }
+
+        button.success:hover {
+            background: #99156f;
+        }
+
+        button.ready {
+            background: #ff9800;
+        }
+
+        button.ready:hover {
+            background: #e68900;
+        }
+
+        #result {
+            min-height: 180px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+        }
+
+        .prompt {
+            width: 100%;
+
+            padding: 30px 20px;
+
+            background: #f8f9fa;
+
+            border-radius: 10px;
+
+            border-left: 5px solid #ff00a2;
+        }
+
+        .theme {
+            font-size: 18px;
+
+            color: #666;
+
+            margin-bottom: 10px;
+        }
+
+        .theme-only {
+            font-size: 40px;
+
+            font-weight: bold;
+
+            color: #ff00a2;
+        }
+
+        .prompt-text {
+            font-size: 32px;
+
+            font-weight: bold;
+        }
+
+        .surprise {
+            color: #e63946;
+        }
+
+        .counter {
+            margin-top: 15px;
+
+            color: #777;
+
+            font-size: 14px;
+        }
+
+        .error {
+            color: #d00;
+
+            margin-top: 15px;
+        }
+
+        /*
+         * Hidden until required.
+         */
+        #themeControls,
+        #revealButton,
+        #readyButton {
+            display: none;
+        }
+
+        #themeControls {
+            margin-top: 20px;
+
+            gap: 10px;
+
+            justify-content: center;
+        }
+
+        /*
+         * Message shown while waiting for
+         * the user to press "I'm Ready".
+         */
+        #readyMessage {
+            display: none;
+
+            font-size: 20px;
+
+            color: #555;
+
+            margin-bottom: 20px;
+        }
+
+    </style>
 </head>
 
 <body>
 
-  <div class="container">
-    <h1>Fake Artist Goes to New York</h1>
+    <div class="container">
 
-    <label for="numberInput">
-      How many players are there?
-    </label>
-
-    <input
-      type="number"
-      id="numberInput"
-      min="1"
-      placeholder="Enter a number"
-    >
-
-    <button onclick="generateItems()">
-      Start
-    </button>
-
-    <div id="results"></div>
-  </div>
+        <h1>A Fake Artist Goes To New York</h1>
 
 
-  <script>
-    async function generateItems() {
-      const input = document.getElementById("numberInput");
-      const results = document.getElementById("results");
+        <!-- ==============================================
+             STEP 1 - NUMBER SELECTION
+             ============================================== -->
 
-      const number = parseInt(input.value);
+        <p id="instructions">
+            How many players are there?
+        </p>
 
-      // Validate the input
-      if (isNaN(number) || number < 1) {
-        results.innerHTML =
-          '<p class="error">Please enter a number greater than 0.</p>';
-        return;
-      }
+        <div
+            class="controls"
+            id="numberControls"
+        >
 
-      try {
-        // Load the JSON file
-        const response = await fetch("prompts.json");
+            <input
+                type="number"
+                id="numberInput"
+                min="1"
+                value="5"
+            >
 
-        if (!response.ok) {
-          throw new Error("Could not load prompts.json");
+            <button
+                id="generateButton"
+                onclick="generatePrompts()"
+            >
+                Start
+            </button>
+
+        </div>
+
+
+        <!-- ==============================================
+             RESULT / THEME / PROMPT
+             ============================================== -->
+
+        <div id="result"></div>
+
+
+        <!-- ==============================================
+             READY MESSAGE
+             ============================================== -->
+
+        <div id="readyMessage">
+            Now, pass the device to the next person
+        </div>
+
+
+        <!-- ==============================================
+             STEP 2 - THEME SELECTION
+             ============================================== -->
+
+        <div id="themeControls">
+
+            <button
+                class="secondary"
+                onclick="refreshTheme()"
+            >
+                Refresh
+            </button>
+
+            <button
+                class="success"
+                onclick="startRound()"
+            >
+                Start
+            </button>
+
+        </div>
+
+
+        <!-- ==============================================
+             STEP 3 - REVEAL NEXT
+             ============================================== -->
+
+        <button
+            id="revealButton"
+            onclick="hideCurrentResult()"
+        >
+            I'm ready
+        </button>
+
+
+        <!-- ==============================================
+             STEP 4 - I'M READY
+             ============================================== -->
+
+        <button
+            id="readyButton"
+            class="ready"
+            onclick="revealNext()"
+        >
+            Show the next prompt
+        </button>
+
+
+        <div
+            id="counter"
+            class="counter"
+        ></div>
+
+
+        <div
+            id="error"
+            class="error"
+        ></div>
+
+    </div>
+
+
+    <script>
+
+        // ==================================================
+        // GLOBAL VARIABLES
+        // ==================================================
+
+        let prompts = [];
+
+        // Number selected at the beginning.
+        let numberOfResults = 0;
+
+        // Currently selected prompt.
+        let selectedPrompt = null;
+
+        // Currently selected theme.
+        let selectedTheme = null;
+
+        // Generated results.
+        let generatedResults = [];
+
+        // Current result number.
+        let currentResult = 0;
+
+
+        // ==================================================
+        // LOAD JSON
+        // ==================================================
+
+        fetch("prompts.json")
+
+            .then(response => {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Could not load prompts.json"
+                    );
+
+                }
+
+                return response.json();
+
+            })
+
+            .then(data => {
+
+                prompts = data.prompts;
+
+            })
+
+            .catch(error => {
+
+                document.getElementById("error").textContent =
+                    "Error loading prompts: " +
+                    error.message;
+
+            });
+
+
+        // ==================================================
+        // GENERATE
+        // ==================================================
+
+        function generatePrompts() {
+
+            const numberInput =
+                document.getElementById("numberInput");
+
+            const error =
+                document.getElementById("error");
+
+            const numberControls =
+                document.getElementById("numberControls");
+
+            const themeControls =
+                document.getElementById("themeControls");
+
+
+            const number =
+                parseInt(numberInput.value);
+
+
+            // Clear error
+            error.textContent = "";
+
+
+            // Validate number
+            if (isNaN(number) || number < 1) {
+
+                error.textContent =
+                    "Please enter a number greater than 0.";
+
+                return;
+
+            }
+
+
+            // Make sure prompts are loaded
+            if (prompts.length === 0) {
+
+                error.textContent =
+                    "The prompts have not loaded yet.";
+
+                return;
+
+            }
+
+
+            // Save number
+            numberOfResults = number;
+
+
+            // Pick initial prompt/theme
+            selectRandomPrompt();
+
+
+            // Hide number controls permanently
+            // until the page is refreshed.
+            numberControls.style.display = "none";
+
+
+            // Show theme
+            showTheme();
+
+
+            // Show theme controls
+            themeControls.style.display = "flex";
+
+
+            // Update instructions
+            document.getElementById("instructions").textContent =
+                "Your theme is:";
+
         }
 
-        const data = await response.json();
 
-        // Clear previous results
-        results.innerHTML = "";
+        // ==================================================
+        // SELECT RANDOM PROMPT
+        // ==================================================
 
-        // Generate the requested number of random items
-        for (let i = 0; i < number; i++) {
+        function selectRandomPrompt() {
 
-          const randomIndex =
-            Math.floor(Math.random() * data.prompts.length);
+            const randomIndex =
+                Math.floor(
+                    Math.random() * prompts.length
+                );
 
-          const randomItem = data.prompts[randomIndex];
 
-          const itemElement = document.createElement("div");
+            selectedPrompt =
+                prompts[randomIndex];
 
-          itemElement.className = "prompt";
-          itemElement.textContent = randomItem;
 
-          results.appendChild(itemElement);
+            selectedTheme =
+                selectedPrompt.theme;
+
         }
 
-      } catch (error) {
-        console.error(error);
 
-        results.innerHTML =
-          '<p class="error">There was a problem loading the JSON file.</p>';
-      }
-    }
-  </script>
+        // ==================================================
+        // SHOW THEME
+        // ==================================================
+
+        function showTheme() {
+
+            const result =
+                document.getElementById("result");
+
+
+            result.innerHTML = `
+
+                <div class="prompt">
+
+                    <div class="theme-only">
+                        ${selectedTheme}
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+
+        // ==================================================
+        // REFRESH THEME
+        // ==================================================
+
+        function refreshTheme() {
+
+            if (prompts.length === 0) {
+                return;
+            }
+
+
+            // Get unique themes
+            const themes = [
+                ...new Set(
+                    prompts.map(
+                        prompt => prompt.theme
+                    )
+                )
+            ];
+
+
+            // If only one theme exists,
+            // there is nothing to refresh.
+            if (themes.length <= 1) {
+                return;
+            }
+
+
+            // Remove the current theme
+            const availableThemes =
+                themes.filter(
+                    theme =>
+                        theme !== selectedTheme
+                );
+
+
+            // Pick a different theme
+            const randomThemeIndex =
+                Math.floor(
+                    Math.random() *
+                    availableThemes.length
+                );
+
+
+            selectedTheme =
+                availableThemes[randomThemeIndex];
+
+
+            // Find prompts in the new theme
+            const themePrompts =
+                prompts.filter(
+                    prompt =>
+                        prompt.theme === selectedTheme
+                );
+
+
+            // Pick a random prompt from
+            // the selected theme
+            const randomPromptIndex =
+                Math.floor(
+                    Math.random() *
+                    themePrompts.length
+                );
+
+
+            selectedPrompt =
+                themePrompts[randomPromptIndex];
+
+
+            // Display the new theme
+            showTheme();
+
+        }
+
+
+        // ==================================================
+        // START ROUND
+        // ==================================================
+
+        function startRound() {
+
+            const themeControls =
+                document.getElementById("themeControls");
+
+            const revealButton =
+                document.getElementById("revealButton");
+
+            const readyButton =
+                document.getElementById("readyButton");
+
+            const readyMessage =
+                document.getElementById("readyMessage");
+
+            const instructions =
+                document.getElementById("instructions");
+
+
+            // ----------------------------------------------
+            // CREATE RESULTS
+            // ----------------------------------------------
+
+            generatedResults = [];
+
+
+            for (
+                let i = 0;
+                i < numberOfResults;
+                i++
+            ) {
+
+                generatedResults.push({
+
+                    theme:
+                        selectedPrompt.theme,
+
+                    prompt:
+                        selectedPrompt.prompt,
+
+                    surprise:
+                        false
+
+                });
+
+            }
+
+
+            // ----------------------------------------------
+            // SELECT RANDOM SURPRISE
+            // ----------------------------------------------
+
+            const surpriseIndex =
+                Math.floor(
+                    Math.random() *
+                    numberOfResults
+                );
+
+
+            generatedResults[
+                surpriseIndex
+            ].surprise = true;
+
+
+            // ----------------------------------------------
+            // RESET RESULT NUMBER
+            // ----------------------------------------------
+
+            currentResult = 0;
+
+
+            // ----------------------------------------------
+            // HIDE THEME CONTROLS
+            // ----------------------------------------------
+
+            themeControls.style.display = "none";
+
+
+            // ----------------------------------------------
+            // HIDE READY BUTTON/MESSAGE
+            // ----------------------------------------------
+
+            readyButton.style.display = "none";
+
+            readyMessage.style.display = "none";
+
+
+            // ----------------------------------------------
+            // SHOW REVEAL BUTTON
+            // ----------------------------------------------
+
+            revealButton.style.display =
+                "inline-block";
+
+
+            // ----------------------------------------------
+            // UPDATE INSTRUCTIONS
+            // ----------------------------------------------
+
+            instructions.textContent =
+                "The prompt for this piece of art is:";
+
+
+            // ----------------------------------------------
+            // SHOW FIRST RESULT
+            // ----------------------------------------------
+
+            showCurrentResult();
+
+        }
+
+
+        // ==================================================
+        // SHOW CURRENT RESULT
+        // ==================================================
+
+        function showCurrentResult() {
+
+            const result =
+                document.getElementById("result");
+
+            const counter =
+                document.getElementById("counter");
+
+            const revealButton =
+                document.getElementById("revealButton");
+
+
+            const current =
+                generatedResults[currentResult];
+
+
+            let promptText =
+                current.prompt;
+
+            let promptClass =
+                "prompt-text";
+
+
+            // Check for Surprise
+            if (current.surprise) {
+
+                promptText =
+                    "You're The Fake Artist!";
+
+                promptClass =
+                    "prompt-text surprise";
+
+            }
+
+
+            // Display ONLY current result
+            result.innerHTML = `
+
+                <div class="prompt">
+
+                    <div class="theme">
+                        ${current.theme}
+                    </div>
+
+                    <div class="${promptClass}">
+                        ${promptText}
+                    </div>
+
+                </div>
+
+            `;
+
+
+            // Update counter
+            counter.textContent =
+                `Player ${
+                    currentResult + 1
+                } of ${
+                    generatedResults.length
+                }`;
+
+
+            // The result is currently visible,
+            // so show "Reveal Next".
+            revealButton.style.display =
+                "inline-block";
+
+        }
+
+
+        // ==================================================
+        // HIDE CURRENT RESULT
+        // ==================================================
+
+        function hideCurrentResult() {
+
+            const result =
+                document.getElementById("result");
+
+            const revealButton =
+                document.getElementById("revealButton");
+
+            const readyButton =
+                document.getElementById("readyButton");
+
+            const readyMessage =
+                document.getElementById("readyMessage");
+
+
+            // ----------------------------------------------
+            // HIDE THE CURRENT RESULT
+            // ----------------------------------------------
+
+            result.innerHTML = "";
+
+
+            // ----------------------------------------------
+            // HIDE REVEAL NEXT
+            // ----------------------------------------------
+
+            revealButton.style.display = "none";
+
+
+            // ----------------------------------------------
+            // SHOW I'M READY
+            // ----------------------------------------------
+
+            readyButton.style.display =
+                "inline-block";
+
+
+            readyMessage.style.display =
+                "block";
+
+        }
+
+
+        // ==================================================
+        // REVEAL NEXT
+        // ==================================================
+
+        function revealNext() {
+
+            const readyButton =
+                document.getElementById("readyButton");
+
+            const readyMessage =
+                document.getElementById("readyMessage");
+
+
+            // ----------------------------------------------
+            // HIDE I'M READY
+            // ----------------------------------------------
+
+            readyButton.style.display = "none";
+
+            readyMessage.style.display = "none";
+
+
+            // ----------------------------------------------
+            // MOVE TO NEXT RESULT
+            // ----------------------------------------------
+
+            currentResult++;
+
+
+            // ----------------------------------------------
+            // CHECK IF ROUND IS COMPLETE
+            // ----------------------------------------------
+
+            if (
+                currentResult >=
+                generatedResults.length
+            ) {
+
+                startNewRound();
+
+                return;
+
+            }
+
+
+            // ----------------------------------------------
+            // SHOW NEXT RESULT
+            // ----------------------------------------------
+
+            showCurrentResult();
+
+        }
+
+
+        // ==================================================
+        // START NEW ROUND
+        // ==================================================
+
+        function startNewRound() {
+
+            const themeControls =
+                document.getElementById("themeControls");
+
+            const revealButton =
+                document.getElementById("revealButton");
+
+            const instructions =
+                document.getElementById("instructions");
+
+            const counter =
+                document.getElementById("counter");
+
+
+            // Pick a completely new prompt
+            selectRandomPrompt();
+
+
+            // Show the new theme
+            showTheme();
+
+
+            // Show theme controls
+            themeControls.style.display =
+                "flex";
+
+
+            // Hide Reveal Next
+            revealButton.style.display =
+                "none";
+
+
+            // Clear counter
+            counter.textContent = "";
+
+
+            // Update instructions
+            instructions.textContent =
+                "Your theme is:";
+
+        }
+
+    </script>
 
 </body>
 </html>
