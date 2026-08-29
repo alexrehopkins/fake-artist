@@ -4,9 +4,257 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Random Prompt Generator</title>
+    <title>A Fake Artist Goes To New York</title>
 
     <style>
+        /* ==================================================
+          FUN ANIMATIONS & TRANSITIONS
+          ================================================== */
+
+        /* Smooth transitions for all buttons */
+        button {
+            transition:
+                transform 0.15s ease,
+                background-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        /* Small press-down effect */
+        button:active {
+            transform: scale(0.96);
+        }
+
+        /* Gentle lift when hovering */
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Don't lift buttons when they're being pressed */
+        button:active {
+            transform: scale(0.96);
+        }
+
+        /* ==================================================
+          PROMPT SLIDE-IN ANIMATION
+          ================================================== */
+
+        .prompt {
+            animation: promptSlideIn 0.45s ease-out;
+        }
+
+        @keyframes promptSlideIn {
+
+            0% {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+        }
+
+
+        @keyframes promptIn {
+
+            0% {
+                opacity: 0;
+                transform: scale(0.92) translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+
+        }
+
+
+        /* ==================================================
+          THEME ANIMATION
+          ================================================== */
+
+        .theme-only {
+            animation: themeIn 0.45s ease-out;
+        }
+
+        @keyframes themeIn {
+
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            60% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        }
+
+
+        /* ==================================================
+          PROMPT TEXT ANIMATION
+          ================================================== */
+
+        .prompt-text {
+            animation: textIn 0.35s ease-out 0.1s both;
+        }
+
+        @keyframes textIn {
+
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+
+        /* ==================================================
+          SURPRISE ANIMATION
+          ================================================== */
+
+        .surprise {
+            animation:
+                surpriseIn 0.5s ease-out,
+                surprisePulse 1.5s ease-in-out 0.5s;
+        }
+
+        @keyframes surpriseIn {
+
+            0% {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+
+            70% {
+                transform: scale(1.08);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        }
+
+        @keyframes surprisePulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.04);
+            }
+
+        }
+
+
+        /* ==================================================
+          READY MESSAGE ANIMATION
+          ================================================== */
+
+        #readyMessage {
+            animation: readyIn 0.3s ease-out;
+        }
+
+        @keyframes readyIn {
+
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+
+        /* ==================================================
+          FINAL "EVERYONE HAS THEIR PROMPT" SCREEN
+          ================================================== */
+
+        #everyonePrompt {
+            animation: finalIn 0.5s ease-out;
+        }
+
+        @keyframes finalIn {
+
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            70% {
+                transform: scale(1.03);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        }
+
+
+        /* ==================================================
+          COUNTER
+          ================================================== */
+
+        .counter {
+            animation: counterIn 0.25s ease-out;
+        }
+
+        @keyframes counterIn {
+
+            0% {
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 1;
+            }
+
+        }
+
+
+        /* ==================================================
+          ACCESSIBILITY
+          ==================================================
+          
+          People who have enabled reduced motion on their
+          device won't get the animations.
+          ================================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+        }
+
         * {
             box-sizing: border-box;
         }
@@ -112,6 +360,14 @@
             background: #e68900;
         }
 
+        button.new-game {
+            background: #dc1d9f;
+        }
+
+        button.new-game:hover {
+            background: #99156f;
+        }
+
         #result {
             min-height: 180px;
 
@@ -179,7 +435,10 @@
          */
         #themeControls,
         #revealButton,
-        #readyButton {
+        #readyButton,
+        #newGameButton,
+        #readyMessage,
+        #everyonePrompt {
             display: none;
         }
 
@@ -193,16 +452,38 @@
 
         /*
          * Message shown while waiting for
-         * the user to press "I'm Ready".
+         * the user to press "Show the next prompt".
          */
         #readyMessage {
-            display: none;
-
             font-size: 20px;
 
             color: #555;
 
             margin-bottom: 20px;
+        }
+
+        /*
+         * Final screen shown once every player
+         * has received their prompt.
+         */
+        #everyonePrompt {
+            font-size: 28px;
+
+            font-weight: bold;
+
+            color: #ff00a2;
+
+            padding: 30px 10px;
+        }
+
+        #everyonePrompt p {
+            font-size: 20px;
+
+            font-weight: normal;
+
+            color: #555;
+
+            margin-top: 15px;
         }
 
     </style>
@@ -253,6 +534,21 @@
 
 
         <!-- ==============================================
+             EVERYONE HAS THEIR PROMPT SCREEN
+             ============================================== -->
+
+        <div id="everyonePrompt">
+
+            Everyone has their prompt!
+
+            <p>
+                It's time to start drawing.
+            </p>
+
+        </div>
+
+
+        <!-- ==============================================
              READY MESSAGE
              ============================================== -->
 
@@ -285,7 +581,7 @@
 
 
         <!-- ==============================================
-             STEP 3 - REVEAL NEXT
+             STEP 3 - HIDE CURRENT RESULT
              ============================================== -->
 
         <button
@@ -297,7 +593,7 @@
 
 
         <!-- ==============================================
-             STEP 4 - I'M READY
+             STEP 4 - SHOW NEXT RESULT
              ============================================== -->
 
         <button
@@ -306,6 +602,19 @@
             onclick="revealNext()"
         >
             Show the next prompt
+        </button>
+
+
+        <!-- ==============================================
+             FINAL STEP - NEW GAME
+             ============================================== -->
+
+        <button
+            id="newGameButton"
+            class="new-game"
+            onclick="newGame()"
+        >
+            New Game
         </button>
 
 
@@ -321,8 +630,6 @@
         ></div>
 
     </div>
-
-
     <script>
 
         // ==================================================
@@ -332,6 +639,7 @@
         let prompts = [];
 
         // Number selected at the beginning.
+        // This remains locked until the page is refreshed.
         let numberOfResults = 0;
 
         // Currently selected prompt.
@@ -343,7 +651,7 @@
         // Generated results.
         let generatedResults = [];
 
-        // Current result number.
+        // Current player/result number.
         let currentResult = 0;
 
 
@@ -420,7 +728,7 @@
             }
 
 
-            // Make sure prompts are loaded
+            // Make sure prompts have loaded
             if (prompts.length === 0) {
 
                 error.textContent =
@@ -440,7 +748,6 @@
 
 
             // Hide number controls permanently
-            // until the page is refreshed.
             numberControls.style.display = "none";
 
 
@@ -563,7 +870,7 @@
 
 
             // Pick a random prompt from
-            // the selected theme
+            // the new theme
             const randomPromptIndex =
                 Math.floor(
                     Math.random() *
@@ -575,7 +882,7 @@
                 themePrompts[randomPromptIndex];
 
 
-            // Display the new theme
+            // Display new theme
             showTheme();
 
         }
@@ -596,11 +903,20 @@
             const readyButton =
                 document.getElementById("readyButton");
 
+            const newGameButton =
+                document.getElementById("newGameButton");
+
             const readyMessage =
                 document.getElementById("readyMessage");
 
+            const everyonePrompt =
+                document.getElementById("everyonePrompt");
+
             const instructions =
                 document.getElementById("instructions");
+
+            const counter =
+                document.getElementById("counter");
 
 
             // ----------------------------------------------
@@ -656,19 +972,18 @@
 
 
             // ----------------------------------------------
-            // HIDE THEME CONTROLS
+            // HIDE OTHER UI
             // ----------------------------------------------
 
             themeControls.style.display = "none";
 
-
-            // ----------------------------------------------
-            // HIDE READY BUTTON/MESSAGE
-            // ----------------------------------------------
-
             readyButton.style.display = "none";
 
             readyMessage.style.display = "none";
+
+            newGameButton.style.display = "none";
+
+            everyonePrompt.style.display = "none";
 
 
             // ----------------------------------------------
@@ -685,6 +1000,13 @@
 
             instructions.textContent =
                 "The prompt for this piece of art is:";
+
+
+            // ----------------------------------------------
+            // RESET COUNTER
+            // ----------------------------------------------
+
+            counter.textContent = "";
 
 
             // ----------------------------------------------
@@ -711,6 +1033,9 @@
             const revealButton =
                 document.getElementById("revealButton");
 
+            const instructions =
+                document.getElementById("instructions");
+
 
             const current =
                 generatedResults[currentResult];
@@ -723,7 +1048,10 @@
                 "prompt-text";
 
 
-            // Check for Surprise
+            // ----------------------------------------------
+            // CHECK FOR SURPRISE
+            // ----------------------------------------------
+
             if (current.surprise) {
 
                 promptText =
@@ -735,7 +1063,10 @@
             }
 
 
-            // Display ONLY current result
+            // ----------------------------------------------
+            // DISPLAY ONLY CURRENT RESULT
+            // ----------------------------------------------
+
             result.innerHTML = `
 
                 <div class="prompt">
@@ -753,7 +1084,22 @@
             `;
 
 
-            // Update counter
+            // ----------------------------------------------
+            // SHOW INSTRUCTIONS
+            // ----------------------------------------------
+
+            instructions.textContent =
+                "The prompt for this piece of art is:";
+
+
+            instructions.style.display =
+                "block";
+
+
+            // ----------------------------------------------
+            // UPDATE COUNTER
+            // ----------------------------------------------
+
             counter.textContent =
                 `Player ${
                     currentResult + 1
@@ -762,8 +1108,10 @@
                 }`;
 
 
-            // The result is currently visible,
-            // so show "Reveal Next".
+            // ----------------------------------------------
+            // SHOW "I'M READY"
+            // ----------------------------------------------
+
             revealButton.style.display =
                 "inline-block";
 
@@ -788,31 +1136,47 @@
             const readyMessage =
                 document.getElementById("readyMessage");
 
+            const instructions =
+                document.getElementById("instructions");
+
 
             // ----------------------------------------------
-            // HIDE THE CURRENT RESULT
+            // HIDE CURRENT RESULT
             // ----------------------------------------------
 
             result.innerHTML = "";
 
 
             // ----------------------------------------------
-            // HIDE REVEAL NEXT
+            // HIDE INSTRUCTIONS
             // ----------------------------------------------
 
-            revealButton.style.display = "none";
+            instructions.style.display =
+                "none";
 
 
             // ----------------------------------------------
-            // SHOW I'M READY
+            // HIDE "I'M READY"
+            // ----------------------------------------------
+
+            revealButton.style.display =
+                "none";
+
+
+            // ----------------------------------------------
+            // SHOW READY MESSAGE
+            // ----------------------------------------------
+
+            readyMessage.style.display =
+                "block";
+
+
+            // ----------------------------------------------
+            // SHOW NEXT BUTTON
             // ----------------------------------------------
 
             readyButton.style.display =
                 "inline-block";
-
-
-            readyMessage.style.display =
-                "block";
 
         }
 
@@ -831,23 +1195,26 @@
 
 
             // ----------------------------------------------
-            // HIDE I'M READY
+            // HIDE READY UI
             // ----------------------------------------------
 
-            readyButton.style.display = "none";
+            readyButton.style.display =
+                "none";
 
-            readyMessage.style.display = "none";
+            readyMessage.style.display =
+                "none";
 
 
             // ----------------------------------------------
-            // MOVE TO NEXT RESULT
+            // MOVE TO NEXT PLAYER
             // ----------------------------------------------
 
             currentResult++;
 
 
             // ----------------------------------------------
-            // CHECK IF ROUND IS COMPLETE
+            // CHECK IF EVERYONE HAS RECEIVED
+            // THEIR PROMPT
             // ----------------------------------------------
 
             if (
@@ -855,7 +1222,7 @@
                 generatedResults.length
             ) {
 
-                startNewRound();
+                showEveryoneHasPrompt();
 
                 return;
 
@@ -872,16 +1239,28 @@
 
 
         // ==================================================
-        // START NEW ROUND
+        // EVERYONE HAS THEIR PROMPT
         // ==================================================
 
-        function startNewRound() {
+        function showEveryoneHasPrompt() {
 
-            const themeControls =
-                document.getElementById("themeControls");
+            const result =
+                document.getElementById("result");
 
             const revealButton =
                 document.getElementById("revealButton");
+
+            const readyButton =
+                document.getElementById("readyButton");
+
+            const readyMessage =
+                document.getElementById("readyMessage");
+
+            const everyonePrompt =
+                document.getElementById("everyonePrompt");
+
+            const newGameButton =
+                document.getElementById("newGameButton");
 
             const instructions =
                 document.getElementById("instructions");
@@ -890,35 +1269,145 @@
                 document.getElementById("counter");
 
 
-            // Pick a completely new prompt
+            // ----------------------------------------------
+            // CLEAR RESULT
+            // ----------------------------------------------
+
+            result.innerHTML = "";
+
+
+            // ----------------------------------------------
+            // HIDE INSTRUCTIONS
+            // ----------------------------------------------
+
+            instructions.style.display =
+                "none";
+
+
+            // ----------------------------------------------
+            // HIDE ROUND CONTROLS
+            // ----------------------------------------------
+
+            revealButton.style.display =
+                "none";
+
+            readyButton.style.display =
+                "none";
+
+            readyMessage.style.display =
+                "none";
+
+
+            // ----------------------------------------------
+            // SHOW FINAL MESSAGE
+            // ----------------------------------------------
+
+            everyonePrompt.style.display =
+                "block";
+
+
+            // ----------------------------------------------
+            // SHOW NEW GAME BUTTON
+            // ----------------------------------------------
+
+            newGameButton.style.display =
+                "inline-block";
+
+
+            // ----------------------------------------------
+            // UPDATE INSTRUCTIONS
+            // ----------------------------------------------
+
+            instructions.textContent =
+                "You're all ready!";
+
+
+            // ----------------------------------------------
+            // CLEAR COUNTER
+            // ----------------------------------------------
+
+            counter.textContent = "";
+
+        }
+
+
+        // ==================================================
+        // NEW GAME
+        // ==================================================
+
+        function newGame() {
+
+            const result =
+                document.getElementById("result");
+
+            const everyonePrompt =
+                document.getElementById("everyonePrompt");
+
+            const newGameButton =
+                document.getElementById("newGameButton");
+
+            const themeControls =
+                document.getElementById("themeControls");
+
+            const instructions =
+                document.getElementById("instructions");
+
+            const counter =
+                document.getElementById("counter");
+
+
+            // ----------------------------------------------
+            // CLEAR FINAL SCREEN
+            // ----------------------------------------------
+
+            result.innerHTML = "";
+
+            everyonePrompt.style.display = "none";
+
+            newGameButton.style.display = "none";
+
+
+            // ----------------------------------------------
+            // PICK A NEW THEME/PROMPT
+            // ----------------------------------------------
+
             selectRandomPrompt();
 
 
-            // Show the new theme
+            // ----------------------------------------------
+            // SHOW THE NEW THEME
+            // ----------------------------------------------
+
             showTheme();
 
 
-            // Show theme controls
+            // ----------------------------------------------
+            // SHOW THEME CONTROLS
+            // ----------------------------------------------
+
             themeControls.style.display =
                 "flex";
 
 
-            // Hide Reveal Next
-            revealButton.style.display =
-                "none";
+            // ----------------------------------------------
+            // SHOW INSTRUCTIONS AGAIN
+            // ----------------------------------------------
 
+            instructions.style.display =
+                "block";
 
-            // Clear counter
-            counter.textContent = "";
-
-
-            // Update instructions
             instructions.textContent =
                 "Your theme is:";
+
+
+            // ----------------------------------------------
+            // CLEAR COUNTER
+            // ----------------------------------------------
+
+            counter.textContent = "";
 
         }
 
     </script>
-
-</body>
+  </body>
 </html>
